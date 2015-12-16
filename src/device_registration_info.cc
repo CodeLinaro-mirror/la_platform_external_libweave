@@ -516,8 +516,6 @@ DeviceRegistrationInfo::BuildDeviceResource() const {
   resource->Set("commandDefs",
                 component_manager_->GetLegacyCommandDefinitions().DeepCopy());
   resource->Set("state", component_manager_->GetLegacyState().DeepCopy());
-  resource->Set("traits", component_manager_->GetTraits().DeepCopy());
-  resource->Set("components", component_manager_->GetComponents().DeepCopy());
 
   return resource;
 }
@@ -931,26 +929,6 @@ void DeviceRegistrationInfo::StartQueuedUpdateDeviceResource() {
 }
 
 void DeviceRegistrationInfo::SendAuthInfo() {
-  if (!auth_manager_ || auth_info_update_inprogress_)
-    return;
-  auth_info_update_inprogress_ = true;
-
-  std::string id = GetSettings().device_id;
-  std::string token = Base64Encode(auth_manager_->GetRootDeviceToken());
-  std::string fingerprint =
-      Base64Encode(auth_manager_->GetCertificateFingerprint());
-
-  std::unique_ptr<base::DictionaryValue> auth =
-      BuildDeviceLocalAuth(id, token, fingerprint);
-
-  // TODO(vitalybuka): Remove args from URL when server is ready.
-  std::string url =
-      GetDeviceURL("upsertLocalAuthInfo", {{"localid", id},
-                                           {"clienttoken", token},
-                                           {"certfingerprint", fingerprint}});
-  DoCloudRequest(
-      HttpClient::Method::kPost, url, auth.get(),
-      base::Bind(&DeviceRegistrationInfo::OnSendAuthInfoDone, AsWeakPtr()));
 }
 
 void DeviceRegistrationInfo::OnSendAuthInfoDone(
